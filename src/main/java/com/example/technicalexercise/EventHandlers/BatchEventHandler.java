@@ -2,10 +2,11 @@ package com.example.technicalexercise.EventHandlers;
 
 import com.example.technicalexercise.DataTypes.Bin;
 import com.example.technicalexercise.Publisher.SubmissionPublisher;
-import com.example.technicalexercise.DataTypes.Submission;
+import com.example.technicalexercise.Utils.BalanceTracker;
 import com.example.technicalexercise.Utils.SubmissionMapper;
 import com.example.technicalexercise.DataTypes.TransactionEvent;
 import com.lmax.disruptor.EventHandler;
+
 
 public class BatchEventHandler implements EventHandler<TransactionEvent> {
 
@@ -22,8 +23,11 @@ public class BatchEventHandler implements EventHandler<TransactionEvent> {
 
     private int index = 0;
 
-    public BatchEventHandler(SubmissionPublisher publisher) {
+    private final BalanceTracker balanceTracker;
+
+    public BatchEventHandler(SubmissionPublisher publisher, BalanceTracker balanceTracker) {
         this.publisher = publisher;
+        this.balanceTracker = balanceTracker;
 
         for (int i = 0; i < WINDOW_SIZE; i++) {
             bins[i] = new Bin(WINDOW_SIZE);
@@ -37,6 +41,8 @@ public class BatchEventHandler implements EventHandler<TransactionEvent> {
         values[index] = event.getValue();
         index++;
 
+        balanceTracker.addValue(event.getValue());
+
         if (index == WINDOW_SIZE) {
             submit(index);
             index = 0;
@@ -49,38 +55,25 @@ public class BatchEventHandler implements EventHandler<TransactionEvent> {
             order[i] = i;
         }
 
-        for (int i = 0; i < size - 1; i++) {
-            int maxIdx = i;
-            int maxAbs = Math.abs(values[order[i]]);
+        quickSort(order, 0, size - 1, values);
 
-            for (int j = i + 1; j < size; j++) {
-                int absVal = Math.abs(values[order[j]]);
-                if (absVal > maxAbs) {
-                    maxAbs = absVal;
-                    maxIdx = j;
-                }
-            }
-
-            int tmp = order[i];
-            order[i] = order[maxIdx];
-            order[maxIdx] = tmp;
-        }
-
-        int binCount = 0;
-        for (int i = 0; i < WINDOW_SIZE; i++) {
+        for (int i = 0; i < size; i++) {
             bins[i].reset();
         }
 
-        // First-Fit Decreasing
+        int binCount = 0;
+
         for (int k = 0; k < size; k++) {
-            int id = ids[order[k]];
-            int cost = Math.abs( values[order[k]]);
+            int idx = order[k];
+            int id = ids[idx];
+            int value = values[idx];
+            int cost = Math.abs(value);
 
             boolean placed = false;
 
             for (int b = 0; b < binCount; b++) {
                 if (bins[b].canFit(cost)) {
-                    bins[b].add(ids[order[k]],  values[order[k]], cost);
+                    bins[b].add(id, value, cost);
                     placed = true;
                     break;
                 }
@@ -88,12 +81,39 @@ public class BatchEventHandler implements EventHandler<TransactionEvent> {
 
             if (!placed) {
                 Bin bin = bins[binCount++];
-                bin.add(id,  values[order[k]], cost);
+                bin.add(id, value, cost);
             }
         }
 
-        Submission submission = mapper.toSubmission(bins, binCount);
+        publisher.publish(mapper.toSubmission(bins, binCount));
+    }
 
-        publisher.publish(submission);
+    private void quickSort(int[] order, int left, int right, int[] values) {
+        int i = left;
+        int j = right;
+
+        int pivot = Math.abs(values[order[(left + right) >>> 1]]);
+
+        while (i <= j) {
+
+            while (Math.abs(values[order[i]]) > pivot) {
+                i++;
+            }
+
+            while (Math.abs(values[order[j]]) < pivot) {
+                j--;
+            }
+
+            if (i <= j) {
+                int tmp = order[i];
+                order[i] = order[j];
+                order[j] = tmp;
+                i++;
+                j--;
+            }
+        }
+
+        if (left < j) quickSort(order, left, j, values);
+        if (i < right) quickSort(order, i, right, values);
     }
 }

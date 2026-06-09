@@ -1,5 +1,6 @@
 package com.example.technicalexercise.Configuration;
 
+import com.example.technicalexercise.Utils.BalanceTracker;
 import com.example.technicalexercise.Utils.TransactionEventFactory;
 import com.example.technicalexercise.EventHandlers.BatchEventHandler;
 import com.example.technicalexercise.Publisher.SubmissionPublisher;
@@ -14,7 +15,7 @@ import java.util.concurrent.Executors;
 public class DisruptorConfiguration {
 
     @Bean
-    public Disruptor<TransactionEvent> disruptor(SubmissionPublisher publisher) {
+    public Disruptor<TransactionEvent> disruptor(SubmissionPublisher publisher, BalanceTracker balanceTracker) {
 
         int bufferSize = 1024;
 
@@ -25,7 +26,7 @@ public class DisruptorConfiguration {
                         Executors.defaultThreadFactory()
                 );
 
-        disruptor.handleEventsWith(new BatchEventHandler(publisher));
+        disruptor.handleEventsWith(new BatchEventHandler(publisher, balanceTracker));
 
         disruptor.start();
 

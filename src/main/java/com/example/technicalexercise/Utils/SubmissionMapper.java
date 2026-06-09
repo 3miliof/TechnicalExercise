@@ -1,7 +1,7 @@
 package com.example.technicalexercise.Utils;
 
 import com.example.technicalexercise.DataTypes.ApiBin;
-import com.example.technicalexercise.DataTypes.Bin; // your fast internal bin
+import com.example.technicalexercise.DataTypes.Bin;
 import com.example.technicalexercise.DataTypes.Submission;
 
 public class SubmissionMapper {

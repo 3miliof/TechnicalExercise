@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicLong;
 
 @RestController
 @RequestMapping("/audit")
@@ -24,8 +23,8 @@ public class AuditController {
 
             List<Map<String, Object>> batches = new ArrayList<>();
 
-            for (int b = 0; b < submission.getBinCount(); b++) {
-                var bin = submission.getBins()[b];
+            for (int b = 0; b < submission.binCount(); b++) {
+                var bin = submission.bins()[b];
 
                 Map<String, Object> batch = new LinkedHashMap<>();
                 batch.put("totalValueOfAllTransactions", bin.getTotal());

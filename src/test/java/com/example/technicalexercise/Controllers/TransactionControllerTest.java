@@ -78,6 +78,7 @@ class TransactionControllerTest {
 
         mockMvc.perform(get("/transactions/balance"))
                 .andExpect(status().isOk())
-                .andExpect(content().string("1234.56"));
+                .andExpect(content().string("{\"balance\":1234.56}"));
     }
+
 }

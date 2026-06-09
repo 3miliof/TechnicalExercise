@@ -2,6 +2,7 @@ package com.example.technicalexercise.Services;
 
 import com.example.technicalexercise.DataTypes.Transaction;
 import com.example.technicalexercise.DataTypes.TransactionEvent;
+import com.example.technicalexercise.Utils.BalanceTracker;
 import com.lmax.disruptor.RingBuffer;
 import org.springframework.stereotype.Service;
 
@@ -9,9 +10,11 @@ import org.springframework.stereotype.Service;
 public class BankAccountServiceImpl implements BankAccountService {
 
     private final RingBuffer<TransactionEvent> ringBuffer;
+    private final BalanceTracker balanceTracker;
 
-    public BankAccountServiceImpl(RingBuffer<TransactionEvent> newRingBuffer) {
+    public BankAccountServiceImpl(RingBuffer<TransactionEvent> newRingBuffer, BalanceTracker balanceTracker) {
         this.ringBuffer = newRingBuffer;
+        this.balanceTracker = balanceTracker;
     }
 
     @Override
@@ -33,6 +36,7 @@ public class BankAccountServiceImpl implements BankAccountService {
 
     @Override
     public double retrieveBalance() {
-        return 0; // optional extension later
+        return (double) balanceTracker.getBalanceDouble();
     }
+
 }

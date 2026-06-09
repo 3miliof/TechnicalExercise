@@ -5,6 +5,8 @@ import com.example.technicalexercise.DataTypes.Transaction;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 @RestController
 @RequestMapping("/transactions")
 public class TransactionController {
@@ -23,7 +25,8 @@ public class TransactionController {
     }
 
     @GetMapping("/balance")
-    public ResponseEntity<Double> getBalance() {
-        return ResponseEntity.ok(service.retrieveBalance());
+    public ResponseEntity<Map<String, Double>> getBalance() {
+        return ResponseEntity.ok(Map.of("balance", service.retrieveBalance()));
     }
+
 }
