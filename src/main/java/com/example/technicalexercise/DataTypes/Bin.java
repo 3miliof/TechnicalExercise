@@ -6,6 +6,8 @@ public final class Bin {
     public int count;
     public long total;
 
+    private static final int LIMIT = 100_000_000;
+
     public Bin(int capacity) {
         this.ids = new int[capacity];
         this.values = new int[capacity];
@@ -17,7 +19,7 @@ public final class Bin {
     }
 
     public boolean canFit(int cost) {
-        return total + cost <= 100_000_000L;
+        return total + cost <= LIMIT;
     }
 
     public void add(int id, int value, int cost) {

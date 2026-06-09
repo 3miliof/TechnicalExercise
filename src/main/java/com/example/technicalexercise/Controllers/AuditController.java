@@ -15,8 +15,6 @@ import java.util.concurrent.atomic.AtomicLong;
 @RequestMapping("/audit")
 public class AuditController {
 
-    private final AtomicLong lastCallTime = new AtomicLong(0);
-
     @PostMapping("/submit")
     public void receiveSubmission(@RequestBody Submission submission) {
 

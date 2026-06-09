@@ -10,7 +10,6 @@ import com.lmax.disruptor.EventHandler;
 public class BatchEventHandler implements EventHandler<TransactionEvent> {
 
     private static final int WINDOW_SIZE = 1000;
-    private static final int LIMIT = 100_000_000;
 
     private final int[] ids = new int[WINDOW_SIZE];
     private final int[] values = new int[WINDOW_SIZE];

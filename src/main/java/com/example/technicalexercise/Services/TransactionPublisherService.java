@@ -12,7 +12,6 @@ public class TransactionPublisherService {
 
     private final WebClient client;
     private final SecureRandom random = new SecureRandom();
-    private final String url = "/transactions";
 
     public TransactionPublisherService(WebClient.Builder builder) {
         this.client = builder
@@ -42,6 +41,7 @@ public class TransactionPublisherService {
     public Mono<Void> sendTransaction(boolean credit) {
         Transaction tx = produceTransaction(credit);
 
+        String url = "/transactions";
         return client.post()
                 .uri(url)
                 .bodyValue(tx)

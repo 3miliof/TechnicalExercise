@@ -13,7 +13,7 @@ import static org.mockito.Mockito.verify;
 class BatchEventHandlerTest {
 
     @Test
-    void producesSubmissionAfter1000Events() throws Exception {
+    void producesSubmissionAfter1000Events()  {
         SubmissionPublisher publisher = mock(SubmissionPublisher.class);
 
         BatchEventHandler handler = new BatchEventHandler(publisher);
@@ -40,7 +40,7 @@ class BatchEventHandlerTest {
     }
 
     @Test
-    void splitAcrossMultipleBins() throws Exception {
+    void splitAcrossMultipleBins() {
         SubmissionPublisher publisher = mock(SubmissionPublisher.class);
 
         BatchEventHandler handler = new BatchEventHandler(publisher);
