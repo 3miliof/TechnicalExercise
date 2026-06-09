@@ -2,8 +2,8 @@ package com.example.technicalexercise.DataTypes;
 
 public class Submission {
 
-    private ApiBin[] bins;
-    private int binCount;
+    private final ApiBin[] bins;
+    private final int binCount;
 
     public Submission(ApiBin[] bins, int binCount) {
         this.bins = bins;
